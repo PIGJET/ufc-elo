@@ -51,6 +51,8 @@ HOST_DELAYS = {
     "ufc.com": 15.0,
 }
 DEFAULT_DELAY = 3.0
+# Live pages must expire between scheduled refreshes.
+CACHE_TTL_SECONDS = 24 * 60 * 60
 
 _last_request_at: dict[str, float] = {}
 
@@ -112,7 +114,7 @@ def fetch(url: str, *, force_refresh: bool = False, timeout: int = 30) -> str:
     cached (so a later run with a valid cookie can retry) and raise ChallengeError.
     """
     cp = cache_path_for(url)
-    if cp.exists() and not force_refresh:
+    if cp.exists() and not force_refresh and time.time() - cp.stat().st_mtime < CACHE_TTL_SECONDS:
         text = cp.read_text(encoding="utf-8", errors="replace")
         if _looks_like_challenge(text):
             # A stale cached challenge page is useless; drop and refetch below.

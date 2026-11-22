@@ -1,0 +1,223 @@
+{
+  "name": "UFC Fight Night: Prochazka vs Stirling",
+  "date": "2026-11-21",
+  "ufc_slug": "ufc-fight-night-november-21-2026",
+  "venue": "ABHA Arena",
+  "location": "Doha Qatar",
+  "event_source": "https://www.ufc.com/event/ufc-fight-night-november-21-2026",
+  "notes": "Official published results fallback while UFC Stats export stops at 2026-11-14. Per-fighter performance stats are unavailable; no stats are synthesized.",
+  "fights": [
+    {
+      "red": "Ji\u0159\u00ed Proch\u00e1zka",
+      "blue": "Navajo Stirling",
+      "winner": "Navajo Stirling",
+      "method": "KO/TKO",
+      "method_detail": "right hand",
+      "round": 2,
+      "time_seconds": 298,
+      "scheduled_rounds": 5,
+      "weight_class": "Light Heavyweight",
+      "card_position": 1,
+      "is_main_event": 1,
+      "judge_scores": null,
+      "source": "https://www.ufc.com/news/ufc-qatar-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Aljamain Sterling",
+      "blue": "Kevin Vallejos",
+      "winner": "Kevin Vallejos",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Featherweight",
+      "card_position": 2,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "30-27",
+        "29-28"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Dan Hooker",
+      "blue": "Brian Ortega",
+      "winner": "Dan Hooker",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Lightweight",
+      "card_position": 3,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "30-27",
+        "30-27"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Kyoji Horiguchi",
+      "blue": "Asu Almabayev",
+      "winner": "Kyoji Horiguchi",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Flyweight",
+      "card_position": 4,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "30-27",
+        "29-28"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Jared Cannonier",
+      "blue": "Ikram Aliskerov",
+      "winner": "Ikram Aliskerov",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Middleweight",
+      "card_position": 5,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "30-27",
+        "30-27"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Aleksandre Topuria",
+      "blue": "Santiago Luna",
+      "winner": "Santiago Luna",
+      "method": "S-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Bantamweight",
+      "card_position": 6,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "29-28",
+        "29-28"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Shamil Gaziev",
+      "blue": "Tallison Teixeira",
+      "winner": "Shamil Gaziev",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Heavyweight",
+      "card_position": 7,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "29-28",
+        "29-28"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Amir Albazi",
+      "blue": "Alessandro Costa",
+      "winner": "Amir Albazi",
+      "method": "SUB",
+      "method_detail": "rear-naked choke",
+      "round": 3,
+      "time_seconds": 274,
+      "scheduled_rounds": 3,
+      "weight_class": "Flyweight",
+      "card_position": 8,
+      "is_main_event": 0,
+      "judge_scores": null,
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Jake Matthews",
+      "blue": "Tahir Abdullayev",
+      "winner": "Tahir Abdullayev",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Welterweight",
+      "card_position": 9,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-27",
+        "30-27",
+        "29-28"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Nikolas Motta",
+      "blue": "Dom Mar Fan",
+      "winner": "Dom Mar Fan",
+      "method": "U-DEC",
+      "method_detail": null,
+      "round": 3,
+      "time_seconds": 300,
+      "scheduled_rounds": 3,
+      "weight_class": "Lightweight",
+      "card_position": 10,
+      "is_main_event": 0,
+      "judge_scores": [
+        "30-26",
+        "30-26",
+        "29-27"
+      ],
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Diyar Nurgozhay",
+      "blue": "Alik Lorenz",
+      "winner": "Diyar Nurgozhay",
+      "method": "KO/TKO",
+      "method_detail": "head kick and punches",
+      "round": 2,
+      "time_seconds": 24,
+      "scheduled_rounds": 3,
+      "weight_class": "Light Heavyweight",
+      "card_position": 11,
+      "is_main_event": 0,
+      "judge_scores": null,
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    },
+    {
+      "red": "Shoaib Yousaf",
+      "blue": "John Mitchell",
+      "winner": "John Mitchell",
+      "method": "KO/TKO",
+      "method_detail": "knee",
+      "round": 1,
+      "time_seconds": 230,
+      "scheduled_rounds": 3,
+      "weight_class": "Lightweight",
+      "card_position": 12,
+      "is_main_event": 0,
+      "judge_scores": null,
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+    }
+  ]
+}

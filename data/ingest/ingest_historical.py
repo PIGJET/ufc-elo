@@ -221,6 +221,34 @@ def refresh_raw_files() -> None:
         print(f"Downloaded {filename} ({len(response.content):,} bytes)")
 
 
+def find_existing_event(cur, uid: str, event_date: str | None):
+    """Reuse a unique official card so delayed exports cannot double-rate it."""
+    row = cur.execute("SELECT id, ufcstats_id FROM events WHERE ufcstats_id=?", (uid,)).fetchone()
+    if row is not None or event_date is None:
+        return row
+    rows = cur.execute("SELECT id, ufcstats_id FROM events WHERE date=? AND ufcstats_id IS NULL "
+                       "AND ufc_slug IS NOT NULL", (event_date,)).fetchall()
+    if len(rows) > 1:
+        raise ValueError(f"Ambiguous official event on {event_date}")
+    return rows[0] if rows else None
+
+
+def find_existing_fight(cur, uid: str, event_id: int, red_id: int, blue_id: int):
+    """Reuse a source-less pairing, including when export corners are reversed."""
+    row = cur.execute("SELECT id, ufcstats_id FROM fights WHERE ufcstats_id=?", (uid,)).fetchone()
+    if row is not None:
+        return row
+    rows = cur.execute(
+        "SELECT id, ufcstats_id FROM fights WHERE event_id=? AND ufcstats_id IS NULL AND "
+        "((fighter_red_id=? AND fighter_blue_id=?) OR "
+        "(fighter_red_id=? AND fighter_blue_id=?))",
+        (event_id, red_id, blue_id, blue_id, red_id),
+    ).fetchall()
+    if len(rows) > 1:
+        raise ValueError(f"Ambiguous official fight in event {event_id}")
+    return rows[0] if rows else None
+
+
 def main() -> None:
     refresh_raw_files()
     conn = init_db()
@@ -344,11 +372,13 @@ def main() -> None:
         status = "completed"
         if edate and date.fromisoformat(edate) > date.today():
             status = "upcoming"
-        existing = cur.execute("SELECT id FROM events WHERE ufcstats_id=?", (uid,)).fetchone()
+        existing = find_existing_event(cur, uid, edate)
         if existing:
-            cur.execute("UPDATE events SET name=?, date=?, location=?, status=?, "
-                        "updated_at=datetime('now') WHERE ufcstats_id=?",
-                        (name, edate, loc, status, uid))
+            cur.execute("UPDATE events SET name=?, date=?, location=?, status=?, ufcstats_id=?, "
+                        "updated_at=datetime('now') WHERE id=?",
+                        (name, edate, loc, status, uid, existing["id"]))
+            if existing["ufcstats_id"] is None:
+                log_provenance(conn, "events", existing["id"], "ufcstats_id", SOURCE, uid)
             event_dbid[name] = existing["id"]
         else:
             cur.execute("INSERT INTO events (name, date, location, status, ufcstats_id) "
@@ -415,7 +445,7 @@ def main() -> None:
         card_pos = pos_counter[ename]
         is_main = 1 if card_pos == 1 else 0
 
-        existing = cur.execute("SELECT id FROM fights WHERE ufcstats_id=?", (uid,)).fetchone()
+        existing = find_existing_fight(cur, uid, eid, red_id, blue_id)
         params = (eid, red_id, blue_id, winner_id, result, result, method, method_detail,
                   rnd, tsec, wc_stored, sched, is_title, is_interim, is_main, card_pos,
                   judge_scores, uid)
@@ -424,10 +454,12 @@ def main() -> None:
                 "UPDATE fights SET event_id=?, fighter_red_id=?, fighter_blue_id=?, winner_id=?, "
                 "result_original=?, result_current=?, method=?, method_detail=?, round=?, "
                 "time_seconds=?, weight_class=?, scheduled_rounds=?, is_title=?, is_interim_title=?, "
-                "is_main_event=?, card_position=?, judge_scores=?, updated_at=datetime('now') "
-                "WHERE ufcstats_id=?",
-                params[:-1] + (uid,))
+                "is_main_event=?, card_position=?, judge_scores=?, ufcstats_id=?, updated_at=datetime('now') "
+                "WHERE id=?",
+                params + (existing["id"],))
             fdb = existing["id"]
+            if existing["ufcstats_id"] is None:
+                log_provenance(conn, "fights", fdb, "ufcstats_id", SOURCE, uid)
         else:
             cur.execute(
                 "INSERT INTO fights (event_id, fighter_red_id, fighter_blue_id, winner_id, "
