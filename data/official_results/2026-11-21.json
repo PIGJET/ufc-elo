@@ -5,7 +5,7 @@
   "venue": "ABHA Arena",
   "location": "Doha Qatar",
   "event_source": "https://www.ufc.com/event/ufc-fight-night-november-21-2026",
-  "notes": "Official published results fallback while UFC Stats export stops at 2026-11-14. Per-fighter performance stats are unavailable; no stats are synthesized.",
+  "notes": "Official results were initially imported on 2026-11-22 while the export was delayed. Detailed UFC Stats IDs and performance statistics were reconciled on 2026-11-29; see per-fight correction history for the corrected heavyweight winner.",
   "fights": [
     {
       "red": "Ji\u0159\u00ed Proch\u00e1zka",
@@ -120,7 +120,7 @@
     {
       "red": "Shamil Gaziev",
       "blue": "Tallison Teixeira",
-      "winner": "Shamil Gaziev",
+      "winner": "Tallison Teixeira",
       "method": "U-DEC",
       "method_detail": null,
       "round": 3,
@@ -134,7 +134,13 @@
         "29-28",
         "29-28"
       ],
-      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+      "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling",
+      "correction": {
+        "verified_on": "2026-11-29",
+        "previous_winner": "Shamil Gaziev",
+        "reason": "Official UFC prelim recap was corrected; current recap and the detailed UFC Stats export both identify Tallison Teixeira as winner. The previous source value is retained here for audit.",
+        "source": "https://www.ufc.com/news/ufc-qatar-prelim-results-prochazka-vs-stirling"
+      }
     },
     {
       "red": "Amir Albazi",
