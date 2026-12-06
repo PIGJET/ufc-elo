@@ -26,7 +26,12 @@ def import_results(payload, conn):
     fighters={}
     for row in conn.execute('SELECT id,name FROM fighters'):
         fighters.setdefault(normalized(row['name']),[]).append(row['id'])
-    def resolve(name):
+    def resolve(name, ufcstats_id=None):
+        if ufcstats_id is not None:
+            row=conn.execute('SELECT id,name FROM fighters WHERE ufcstats_id=?',(ufcstats_id,)).fetchone()
+            if row is None or normalized(row['name'])!=normalized(name):
+                raise ValueError('Explicit fighter source ID does not match the reviewed name')
+            return row['id']
         ids=fighters.get(normalized(name),[])
         if len(ids)!=1:
             raise ValueError(f'Unknown or ambiguous fighter: {name}')
@@ -34,7 +39,14 @@ def import_results(payload, conn):
     prepared=[]
     seen=set()
     for f in payload['fights']:
-        red,blue,winner=resolve(f['red']),resolve(f['blue']),resolve(f['winner'])
+        red=resolve(f['red'],f.get('red_ufcstats_id'))
+        blue=resolve(f['blue'],f.get('blue_ufcstats_id'))
+        if normalized(f['winner'])==normalized(f['red']):
+            winner=red
+        elif normalized(f['winner'])==normalized(f['blue']):
+            winner=blue
+        else:
+            raise ValueError('Winner is not one of the reviewed fighters')
         pair=frozenset((red,blue))
         if len(pair)!=2 or winner not in pair or pair in seen:
             raise ValueError('Invalid or repeated fighter pairing')

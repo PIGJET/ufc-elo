@@ -51,3 +51,42 @@ def test_delayed_export_matching_rejects_ambiguity():
     with pytest.raises(ValueError,match='Ambiguous'):
         find_existing_event(c.cursor(),'new-stats','2026-11-21')
     c.close()
+
+
+def test_explicit_source_ids_disambiguate_names_without_merging_fighters():
+    c=fixture_db()
+    c.execute("UPDATE fighters SET ufcstats_id='a-one' WHERE id=1")
+    c.execute("INSERT INTO fighters(id,name,ufcstats_id) VALUES (3,'A','a-two')")
+    c.commit()
+    data=payload()
+    with pytest.raises(ValueError,match='ambiguous'):
+        import_results(data,c)
+    data['fights'][0]['red_ufcstats_id']='a-one'
+    assert import_results(data,c)['official_results_imported']==1
+    assert c.execute('SELECT fighter_red_id FROM fights').fetchone()[0]==1
+    assert c.execute('SELECT count(*) FROM fighters').fetchone()[0]==3
+    c.close()
+
+
+def test_explicit_source_id_cannot_override_a_different_fighter_name():
+    c=fixture_db()
+    c.execute("UPDATE fighters SET ufcstats_id='b-source' WHERE id=2")
+    c.commit()
+    data=payload()
+    data['fights'][0]['red_ufcstats_id']='b-source'
+    with pytest.raises(ValueError,match='does not match'):
+        import_results(data,c)
+    assert c.execute('SELECT winner_id FROM fights').fetchone()[0] is None
+    c.close()
+
+
+def test_delayed_export_preserves_reviewed_same_name_identity():
+    from data.ingest.ingest_historical import reviewed_event_fighter
+    c=fixture_db()
+    c.execute("INSERT INTO fighters(id,name) VALUES (3,'A')")
+    assert reviewed_event_fighter(c.cursor(),1,{1,3})==1
+    assert reviewed_event_fighter(c.cursor(),2,{1,3}) is None
+    c.execute('INSERT INTO fights(event_id,fighter_red_id,fighter_blue_id) VALUES (1,3,2)')
+    with pytest.raises(ValueError,match='Ambiguous'):
+        reviewed_event_fighter(c.cursor(),1,{1,3})
+    c.close()

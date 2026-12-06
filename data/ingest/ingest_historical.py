@@ -249,6 +249,17 @@ def find_existing_fight(cur, uid: str, event_id: int, red_id: int, blue_id: int)
     return rows[0] if rows else None
 
 
+def reviewed_event_fighter(cur, event_id: int, candidate_ids: set[int]):
+    """Preserve a previously reviewed same-name fighter identity on this card."""
+    participants = {row[0] for row in cur.execute(
+        "SELECT fighter_red_id FROM fights WHERE event_id=? UNION "
+        "SELECT fighter_blue_id FROM fights WHERE event_id=?", (event_id,event_id))}
+    present = participants & candidate_ids
+    if len(present) > 1:
+        raise ValueError(f"Ambiguous same-name fighter in event {event_id}")
+    return next(iter(present)) if present else None
+
+
 def main() -> None:
     refresh_raw_files()
     conn = init_db()
@@ -344,10 +355,15 @@ def main() -> None:
 
     nameonly_cache = {}  # name -> db id for fighters with no ufcstats id
 
-    def resolve_fighter(name: str) -> int:
+    def resolve_fighter(name: str, event_id: int | None = None) -> int:
         name = name.strip()
         fid = name_to_fid.get(name)
         if fid is not None:
+            if event_id is not None and name in ambiguous_names:
+                candidates = {id_by_ufc[source_id] for source_id in name_to_fids[name]}
+                reviewed = reviewed_event_fighter(cur, event_id, candidates)
+                if reviewed is not None:
+                    return reviewed
             return id_by_ufc[fid]
         if name in nameonly_cache:
             return nameonly_cache[name]
@@ -407,8 +423,8 @@ def main() -> None:
         if eid is None:
             continue
         red_name, blue_name = [p.strip() for p in bout.split(" vs. ", 1)]
-        red_id = resolve_fighter(red_name)
-        blue_id = resolve_fighter(blue_name)
+        red_id = resolve_fighter(red_name, eid)
+        blue_id = resolve_fighter(blue_name, eid)
 
         outcome = row["OUTCOME"] if isinstance(row["OUTCOME"], str) else ""
         method_raw = row["METHOD"] if isinstance(row["METHOD"], str) else ""
