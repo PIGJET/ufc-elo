@@ -90,3 +90,43 @@ def test_delayed_export_preserves_reviewed_same_name_identity():
     with pytest.raises(ValueError,match='Ambiguous'):
         reviewed_event_fighter(c.cursor(),1,{1,3})
     c.close()
+
+
+def test_legacy_event_without_slug_receives_export_identity_in_place():
+    c=fixture_db()
+    c.execute('UPDATE events SET ufc_slug=NULL WHERE id=1')
+    assert find_existing_event(c.cursor(),'new-export','2026-11-21','Card')['id']==1
+    assert find_existing_event(c.cursor(),'other','2026-11-21','Different') is None
+    c.close()
+
+
+def test_reviewed_aliases_reject_conflicting_mappings(tmp_path):
+    import json
+    from data.ingest.ingest_historical import reviewed_aliases
+    (tmp_path/'a.json').write_text(json.dumps({'reviewed_aliases':{'Full Name':'Roster Name'}}))
+    assert reviewed_aliases(tmp_path)=={'Full Name':'Roster Name'}
+    (tmp_path/'b.json').write_text(json.dumps({'reviewed_aliases':{'Full Name':'Other Person'}}))
+    with pytest.raises(ValueError,match='Conflicting'):
+        reviewed_aliases(tmp_path)
+
+
+def test_no_contest_records_no_winner_or_profile_win_and_replays_idempotently():
+    c=fixture_db()
+    data=payload()
+    data['fights'][0].update(result='nc',winner=None,method='NC',round=2,time_seconds=88)
+    assert import_results(data,c)['official_results_imported']==1
+    row=c.execute('SELECT result_current,winner_id,method FROM fights').fetchone()
+    assert tuple(row)==('nc',None,'NC')
+    assert c.execute('SELECT sum(wins),sum(losses) FROM fighters').fetchone()[:]==(0,0)
+    assert import_results(data,c)['official_results_imported']==0
+    c.close()
+
+
+def test_no_contest_rejects_a_claimed_winner():
+    c=fixture_db()
+    data=payload()
+    data['fights'][0].update(result='nc',method='NC')
+    with pytest.raises(ValueError,match='no winner'):
+        import_results(data,c)
+    assert c.execute('SELECT winner_id FROM fights').fetchone()[0] is None
+    c.close()

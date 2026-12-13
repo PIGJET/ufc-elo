@@ -41,19 +41,28 @@ def import_results(payload, conn):
     for f in payload['fights']:
         red=resolve(f['red'],f.get('red_ufcstats_id'))
         blue=resolve(f['blue'],f.get('blue_ufcstats_id'))
-        if normalized(f['winner'])==normalized(f['red']):
+        result=f.get('result','win')
+        if result not in ('win','nc'):
+            raise ValueError('Unsupported reviewed result')
+        if result=='nc':
+            if f.get('winner') is not None or f['method']!='NC':
+                raise ValueError('A no contest must have no winner and method NC')
+            winner=None
+        elif normalized(f['winner'])==normalized(f['red']):
             winner=red
         elif normalized(f['winner'])==normalized(f['blue']):
             winner=blue
         else:
             raise ValueError('Winner is not one of the reviewed fighters')
         pair=frozenset((red,blue))
-        if len(pair)!=2 or winner not in pair or pair in seen:
+        if len(pair)!=2 or (result=='win' and winner not in pair) or pair in seen:
             raise ValueError('Invalid or repeated fighter pairing')
         seen.add(pair)
         if not (1 <= f['round'] <= f['scheduled_rounds'] and 0 <= f['time_seconds'] <= 300):
             raise ValueError('Invalid bout duration')
-        if f['method'] not in ('KO/TKO','SUB','U-DEC','S-DEC','M-DEC','DQ'):
+        if f['method']=='NC' and result!='nc':
+            raise ValueError('Method NC requires a no-contest result')
+        if f['method'] not in ('KO/TKO','SUB','U-DEC','S-DEC','M-DEC','DQ','NC'):
             raise ValueError('Unsupported method')
         if not f['source'].startswith('https://www.ufc.com/news/'):
             raise ValueError('Expected an official UFC results source')
@@ -64,10 +73,10 @@ def import_results(payload, conn):
             raise ValueError('Ambiguous existing fight')
         existing=rows[0] if rows else None
         if existing is not None and existing['result_current'] not in (None,'upcoming'):
-            if (existing['winner_id'],existing['method'],existing['round'],existing['time_seconds']) != (winner,f['method'],f['round'],f['time_seconds']):
+            if (existing['result_current'],existing['winner_id'],existing['method'],existing['round'],existing['time_seconds']) != (result,winner,f['method'],f['round'],f['time_seconds']):
                 raise ValueError('Published result conflicts with an already completed bout')
             continue
-        fields=dict(winner_id=winner,result_original='win',result_current='win',
+        fields=dict(winner_id=winner,result_original=result,result_current=result,
             method=f['method'],method_detail=f.get('method_detail'),round=f['round'],
             time_seconds=f['time_seconds'],scheduled_rounds=f['scheduled_rounds'],
             weight_class=f['weight_class'],is_main_event=f['is_main_event'],

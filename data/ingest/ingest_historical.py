@@ -221,11 +221,18 @@ def refresh_raw_files() -> None:
         print(f"Downloaded {filename} ({len(response.content):,} bytes)")
 
 
-def find_existing_event(cur, uid: str, event_date: str | None):
+def find_existing_event(cur, uid: str, event_date: str | None, name: str | None = None):
     """Reuse a unique official card so delayed exports cannot double-rate it."""
     row = cur.execute("SELECT id, ufcstats_id FROM events WHERE ufcstats_id=?", (uid,)).fetchone()
     if row is not None or event_date is None:
         return row
+    if name:
+        exact = cur.execute("SELECT id, ufcstats_id FROM events WHERE date=? AND name=? "
+                            "AND ufcstats_id IS NULL", (event_date,name)).fetchall()
+        if len(exact) > 1:
+            raise ValueError(f"Ambiguous named event on {event_date}")
+        if exact:
+            return exact[0]
     rows = cur.execute("SELECT id, ufcstats_id FROM events WHERE date=? AND ufcstats_id IS NULL "
                        "AND ufc_slug IS NOT NULL", (event_date,)).fetchall()
     if len(rows) > 1:
@@ -258,6 +265,18 @@ def reviewed_event_fighter(cur, event_id: int, candidate_ids: set[int]):
     if len(present) > 1:
         raise ValueError(f"Ambiguous same-name fighter in event {event_id}")
     return next(iter(present)) if present else None
+
+
+def reviewed_aliases(directory: Path) -> dict[str, str]:
+    """Load explicitly reviewed spelling aliases, rejecting conflicting mappings."""
+    aliases: dict[str, str] = {}
+    for path in sorted(directory.glob('*.json')):
+        payload = json.loads(path.read_text(encoding='utf-8'))
+        for alias, canonical in payload.get('reviewed_aliases', {}).items():
+            if alias in aliases and aliases[alias] != canonical:
+                raise ValueError(f"Conflicting reviewed alias: {alias}")
+            aliases[alias] = canonical
+    return aliases
 
 
 def main() -> None:
@@ -353,11 +372,13 @@ def main() -> None:
     ambiguous_names = {n for n, s in name_to_fids.items() if len(s) > 1}
     name_to_fid = {n: sorted(s)[0] for n, s in name_to_fids.items()}  # deterministic pick
 
+    aliases = reviewed_aliases(DATA_DIR / "official_results")
     nameonly_cache = {}  # name -> db id for fighters with no ufcstats id
 
     def resolve_fighter(name: str, event_id: int | None = None) -> int:
-        name = name.strip()
-        fid = name_to_fid.get(name)
+        raw_name = name.strip()
+        name = aliases.get(raw_name, raw_name)
+        fid = name_to_fid.get(raw_name, name_to_fid.get(name))
         if fid is not None:
             if event_id is not None and name in ambiguous_names:
                 candidates = {id_by_ufc[source_id] for source_id in name_to_fids[name]}
@@ -388,7 +409,7 @@ def main() -> None:
         status = "completed"
         if edate and date.fromisoformat(edate) > date.today():
             status = "upcoming"
-        existing = find_existing_event(cur, uid, edate)
+        existing = find_existing_event(cur, uid, edate, name)
         if existing:
             cur.execute("UPDATE events SET name=?, date=?, location=?, status=?, ufcstats_id=?, "
                         "updated_at=datetime('now') WHERE id=?",
